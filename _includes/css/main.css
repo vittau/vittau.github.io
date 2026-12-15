@@ -137,6 +137,11 @@ abbr[title] { text-decoration: underline dotted; text-underline-offset: 3px; cur
   --dur-base: 250ms;
   --dur-slow: 500ms;
 
+  /* grao de papel (secao 4): ruido SVG inline, tinta preta no claro e branca no
+     escuro. Excecao deliberada a regra dos tokens: e textura, nao cor de interface. */
+  --grain-ink-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0 0 0 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --grain-ink-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .9 0 0 0 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+
   /* --- tema claro (padrao): papel --- */
   color-scheme: light;
   --bg: #{{ site.color.light-bg }};
@@ -155,6 +160,8 @@ abbr[title] { text-decoration: underline dotted; text-underline-offset: 3px; cur
   --logo-bg: #fff;
   --shadow: 0 1px 2px rgba(38, 35, 31, .05), 0 18px 40px -20px rgba(38, 35, 31, .28);
   --net-ink: 38, 35, 31;
+  --grain: var(--grain-ink-dark);
+  --grain-opacity: .15;
 }
 
 /* --- tema escuro: automatico, salvo escolha explicita por 'light' --- */
@@ -178,6 +185,8 @@ abbr[title] { text-decoration: underline dotted; text-underline-offset: 3px; cur
     --logo-bg: #{{ site.color.dark-text }};
     --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 18px 44px -18px rgba(0, 0, 0, .7);
     --net-ink: 242, 238, 232;
+    --grain: var(--grain-ink-light);
+    --grain-opacity: .18;
   }
 }
 /* --- tema escuro: escolha explicita --- */
@@ -198,6 +207,8 @@ abbr[title] { text-decoration: underline dotted; text-underline-offset: 3px; cur
   --logo-bg: #{{ site.color.dark-text }};
   --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 18px 44px -18px rgba(0, 0, 0, .7);
   --net-ink: 242, 238, 232;
+  --grain: var(--grain-ink-light);
+  --grain-opacity: .18;
 }
 
 /* --- 4. Base --------------------------------------------------------------- */
@@ -216,6 +227,21 @@ body {
   transition: background-color var(--dur-slow) var(--ease), color var(--dur-slow) var(--ease);
 }
 body.is-locked { overflow: hidden; }
+
+/* Grao de papel: uma camada fixa atras de todo o conteudo (z-index -1 no contexto
+   da raiz; o fundo do body se propaga para o canvas, entao fica por baixo dela).
+   Cartoes e fotos tem fundo proprio e ficam lisos: so o "papel" tem textura.
+   O ladrilho de 240px e rasterizado uma vez; a camada nao repinta ao rolar. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--grain);
+  background-size: 240px;
+  opacity: var(--grain-opacity);
+}
 
 ::selection { background: rgba(var(--brand-coral-rgb), .28); }
 
@@ -468,6 +494,14 @@ body.is-locked { overflow: hidden; }
 html.no-js .nav__inner::before { background: var(--glass); }
 html.no-js .theme-toggle { display: none; }
 
+/* troca de tema em circulo (js/main.js): sem o crossfade padrao, o tema novo so
+   aparece dentro do circulo; e nada de transicao CSS durante a troca */
+:root.is-theming::view-transition-old(root),
+:root.is-theming::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+:root.is-theming *,
+:root.is-theming *::before,
+:root.is-theming *::after { transition: none !important; }
+
 .nav__links {
   display: flex;
   align-items: center;
@@ -703,6 +737,129 @@ html.no-js .theme-toggle { display: none; }
 }
 .gallery__rail:hover .gallery__item img { filter: saturate(.6) brightness(.85); }
 .gallery__rail:hover .gallery__item:hover img { filter: none; }
+.gallery__link { display: block; width: 100%; height: 100%; cursor: zoom-in; }
+.gallery__link:focus-visible { outline-offset: -5px; border-radius: calc(var(--r-md) - 2px); }
+
+/* Visualizador da galeria (js/main.js): <dialog> modal em tela cheia, sobre um
+   veu do proprio papel (com o grao), a foto inteira no centro e a legenda embaixo,
+   na largura exata da foto. A largura da foto sai da proporcao (--ar, posta pelo
+   JS) limitada pela altura da tela; a legenda tem contain: inline-size para nunca
+   alargar a figura. */
+.lightbox {
+  --lb-pad: clamp(16px, 3vw, 40px);
+  --lb-side: 64px;   /* espaco das setas nas laterais */
+  --lb-cap: 108px;   /* altura reservada para a legenda */
+  --ar: 1.7778;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: var(--lb-pad);
+  border: 0;
+  overflow: hidden;
+  color: var(--text);
+  background: rgba(var(--bg-rgb), .9);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+          backdrop-filter: blur(16px) saturate(1.2);
+  touch-action: pan-y pinch-zoom;
+}
+.lightbox[open] { display: grid; place-items: center; }
+.lightbox::backdrop { background: transparent; }
+.lightbox::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--grain);
+  background-size: 240px;
+  opacity: var(--grain-opacity);
+}
+.lightbox--fade[open] { animation: lightbox-in var(--dur-slow) var(--ease-out); }
+@keyframes lightbox-in { from { opacity: 0; } }
+
+.lightbox__figure { display: grid; gap: var(--sp-4); width: fit-content; }
+.lightbox__img {
+  width: min(
+    calc(100vw - 2 * (var(--lb-pad) + var(--lb-side))),
+    calc((100svh - 2 * var(--lb-pad) - var(--lb-cap)) * var(--ar)),
+    1600px
+  );
+  height: auto;
+  aspect-ratio: var(--ar);
+  object-fit: cover;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  box-shadow: var(--shadow);
+}
+.lightbox__caption {
+  contain: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-5);
+}
+.lightbox__title {
+  font-family: var(--font-serif);
+  font-size: var(--fs-h3);
+  line-height: 1.2;
+  letter-spacing: -.01em;
+}
+.lightbox__place { color: var(--text-muted); }
+.lightbox__place::before { content: " \00b7  "; }
+.lightbox__place:empty { display: none; }
+.lightbox__source { grid-column: 2; grid-row: 1; font-size: var(--fs-sm); white-space: nowrap; }
+.lightbox__meta {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+.lightbox__count { flex: none; letter-spacing: .08em; }
+
+.lightbox__btn {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--text);
+  transition: color var(--dur-base) var(--ease), border-color var(--dur-base) var(--ease), translate var(--dur-base) var(--ease);
+}
+.lightbox__btn:hover { color: var(--accent-ink); border-color: var(--accent); }
+.lightbox__btn .icon { width: 1.05rem; height: 1.05rem; }
+.lightbox__close { top: var(--lb-pad); right: var(--lb-pad); }
+.lightbox__nav { top: calc(50% - var(--lb-cap) / 2 - 22px); }
+.lightbox__nav--prev { left: var(--lb-pad); }
+.lightbox__nav--next { right: var(--lb-pad); }
+.lightbox__nav--prev .icon { rotate: 180deg; }
+.lightbox__nav--prev:hover { translate: -3px 0; }
+.lightbox__nav--next:hover { translate: 3px 0; }
+
+/* a foto voa da galeria ate o visualizador (e volta). O nome vai no item da galeria
+   (o recorte arredondado), nao na img, que tem o scale do parallax. Os dois instantaneos ficam
+   em cover dentro da caixa que anima, entao o recorte da miniatura se abre na foto
+   inteira em vez de esticar */
+::view-transition-group(lightbox-photo) {
+  animation-duration: .6s;
+  animation-timing-function: var(--ease-out);
+  border-radius: var(--r-md);
+  overflow: clip;
+}
+::view-transition-old(lightbox-photo),
+::view-transition-new(lightbox-photo) { height: 100%; object-fit: cover; overflow: clip; }
+:root.is-viewing::view-transition-group(root) { animation-duration: .45s; }
+:root.is-viewing::view-transition-old(root),
+:root.is-viewing::view-transition-new(root) { animation-duration: .45s; }
 
 /* --- 10. Stack ------------------------------------------------------------- */
 
@@ -1480,6 +1637,13 @@ html.no-js .reveal--wipe::after { display: none; }
   }
   .gallery__item:nth-child(5) { display: block; }
   .gallery__item--wide, .gallery__item--square { width: 78vw; }
+  .lightbox { --lb-side: 0px; --lb-cap: 196px; }
+  .lightbox__nav { top: auto; bottom: var(--lb-pad); }
+  .lightbox__nav--prev { left: calc(50% - 52px); }
+  .lightbox__nav--next { right: calc(50% - 52px); }
+  .lightbox__caption { grid-template-columns: minmax(0, 1fr); }
+  .lightbox__source { grid-column: 1; grid-row: 3; margin-top: var(--sp-2); }
+  .lightbox__meta { flex-direction: column; gap: var(--sp-1); }
 
   .bento { grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
   .bento__ai { padding: var(--sp-5); }
@@ -1526,7 +1690,7 @@ html.no-js .reveal--wipe::after { display: none; }
 }
 
 @media print {
-  .nav, .hero__net, .theme-toggle, .skip-link, .gallery, .contact__photo { display: none !important; }
+  .nav, .hero__net, .theme-toggle, .skip-link, .gallery, .contact__photo, .lightbox, body::before { display: none !important; }
   body { background: #fff; color: #000; }
   .reveal, .enter { opacity: 1 !important; transform: none !important; clip-path: none !important; filter: none !important; }
 }

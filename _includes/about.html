@@ -46,15 +46,49 @@
       </div>
       <ul class="gallery__rail">
         {% for photo in site.data.photos.gallery %}
+        {% capture base %}{{ "/img/photos/" | append: photo.file | relative_url }}{% endcapture %}
         <li class="gallery__item gallery__item--{{ photo.shape }} reveal reveal--wipe" style="--i: {{ forloop.index0 }}">
-          <img src="{{ "/img/photos/" | append: photo.file | append: "-640.webp" | relative_url }}"
-               srcset="{{ "/img/photos/" | append: photo.file | append: "-640.webp" | relative_url }} 640w,
-                       {{ "/img/photos/" | append: photo.file | append: "-1200.webp" | relative_url }} 1200w"
-               sizes="(max-width: 600px) 72vw, (max-width: 1140px) 30vw, 340px"
-               alt="{{ photo.alt }}" width="640" height="360" loading="lazy" decoding="async">
+          {%- comment -%}
+            Sem JS, o link leva a foto no Unsplash. Com JS, abre o visualizador em tela
+            cheia (js/main.js), que le a legenda dos data-*. A versao -2400 nao aparece
+            em srcset nenhum: o JS a pede so quando a foto e aberta.
+          {%- endcomment %}
+          <a class="gallery__link" href="https://unsplash.com/photos/{{ photo.unsplash }}" target="_blank" rel="noopener"
+             data-title="{{ photo.title }}" data-place="{{ photo.place }}" data-camera="{{ photo.camera }}" data-settings="{{ photo.settings }}"
+             data-full="{{ base }}-1200.webp 1200w, {{ base }}-2400.webp 2400w">
+            <img src="{{ base }}-640.webp"
+                 srcset="{{ base }}-640.webp 640w,
+                         {{ base }}-1200.webp 1200w"
+                 sizes="(max-width: 600px) 72vw, (max-width: 1140px) 30vw, 340px"
+                 alt="{{ photo.alt }}" width="640" height="360" loading="lazy" decoding="async">
+          </a>
         </li>
         {% endfor %}
       </ul>
+
+      <!-- Visualizador da galeria: preenchido e aberto pelo js/main.js -->
+      <dialog class="lightbox" id="lightbox" aria-label="Photo viewer">
+        <figure class="lightbox__figure">
+          <img class="lightbox__img" alt="" width="2400" height="1350">
+          <figcaption class="lightbox__caption" aria-live="polite">
+            <p class="lightbox__title"><span class="lightbox__name"></span><span class="lightbox__place"></span></p>
+            <p class="lightbox__meta"><span class="lightbox__exif"></span><span class="lightbox__count"></span></p>
+            <a class="link-arrow lightbox__source" href="https://unsplash.com/@vitormach" target="_blank" rel="noopener">
+              View on Unsplash
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-out"></use></svg>
+            </a>
+          </figcaption>
+        </figure>
+        <button class="lightbox__btn lightbox__close" type="button" aria-label="Close" autofocus>
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-close"></use></svg>
+        </button>
+        <button class="lightbox__btn lightbox__nav lightbox__nav--prev" type="button" aria-label="Previous photo">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg>
+        </button>
+        <button class="lightbox__btn lightbox__nav lightbox__nav--next" type="button" aria-label="Next photo">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg>
+        </button>
+      </dialog>
     </div>
   </div>
 </section>

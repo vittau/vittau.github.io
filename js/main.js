@@ -28,13 +28,38 @@
     toggle.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
   }
 
+  function applyTheme(next) {
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('theme', next); } catch (e) { /* modo privado */ }
+    syncToggle();
+  }
+
+  /* O tema novo se espalha num circulo a partir do botao: View Transition com o
+   * instantaneo antigo por baixo e o novo recortado por um circulo que cresce.
+   * .is-theming desliga as transicoes CSS durante a troca, senao a pagina nova
+   * ainda estaria animando do tom antigo dentro do circulo. Sem a API ou sob
+   * movimento reduzido, a troca e instantanea como antes. */
+  function switchTheme(next) {
+    if (!document.startViewTransition || reduceMotion.matches) { applyTheme(next); return; }
+    var r = toggle.getBoundingClientRect();
+    var x = r.left + r.width / 2;
+    var y = r.top + r.height / 2;
+    var radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    root.classList.add('is-theming');
+    var t = document.startViewTransition(function () { applyTheme(next); });
+    t.ready.then(function () {
+      root.animate(
+        { clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + radius + 'px at ' + x + 'px ' + y + 'px)'] },
+        { duration: 800, easing: 'cubic-bezier(.65, 0, .35, 1)', pseudoElement: '::view-transition-new(root)' }
+      );
+    }).catch(function () { /* transicao pulada: o tema ja foi aplicado */ });
+    t.finished.finally(function () { root.classList.remove('is-theming'); });
+  }
+
   if (toggle) {
     syncToggle();
     toggle.addEventListener('click', function () {
-      var next = currentTheme() === 'dark' ? 'light' : 'dark';
-      root.setAttribute('data-theme', next);
-      try { localStorage.setItem('theme', next); } catch (e) { /* modo privado */ }
-      syncToggle();
+      switchTheme(currentTheme() === 'dark' ? 'light' : 'dark');
     });
   }
 
@@ -201,6 +226,178 @@
     } else {
       loadLatest();
     }
+  }
+
+  /* --- Galeria em tela cheia ---------------------------------------------------
+   * Cada foto da galeria e um link para o Unsplash; com JS, o clique abre o
+   * <dialog> #lightbox. A foto voa da miniatura ate o centro numa View Transition
+   * (o nome 'lightbox-photo' passa da miniatura para a foto grande dentro da
+   * transicao) e volta do mesmo jeito ao fechar. Sem a API ou sob movimento
+   * reduzido, o visualizador so aparece com fade.
+   *
+   * Carregamento: o visualizador comeca com a imagem que a miniatura ja baixou
+   * (troca instantanea) e so depois da animacao recebe o srcset com a versao
+   * -2400; o navegador a busca nessa hora, so para essa foto, e troca quando ela
+   * chega. Nada disso entra no carregamento da pagina.
+   */
+  var lightbox = document.getElementById('lightbox');
+  var photoLinks = Array.prototype.slice.call(document.querySelectorAll('.gallery__link'));
+
+  if (lightbox && photoLinks.length && typeof lightbox.showModal === 'function') {
+    var lbImg = lightbox.querySelector('.lightbox__img');
+    var lbName = lightbox.querySelector('.lightbox__name');
+    var lbPlace = lightbox.querySelector('.lightbox__place');
+    var lbExif = lightbox.querySelector('.lightbox__exif');
+    var lbCount = lightbox.querySelector('.lightbox__count');
+    var lbSource = lightbox.querySelector('.lightbox__source');
+    var lbCurrent = 0;
+    var lbBusy = false;
+    var noop = function () {};
+
+    var two = function (n) { return (n < 10 ? '0' : '') + n; };
+    var canMorph = function () { return !!document.startViewTransition && !reduceMotion.matches; };
+    var thumbOf = function (i) { return photoLinks[i].querySelector('img'); };
+    // o que voa e o item da galeria, nao a img: a img tem o scale do parallax e
+    // passa da borda; o item e o recorte arredondado que a pessoa ve
+    var frameOf = function (i) { return photoLinks[i].parentNode; };
+    var onScreen = function (el) {
+      var r = el.getBoundingClientRect();
+      return r.width > 0 && r.bottom > 0 && r.right > 0 && r.top < window.innerHeight && r.left < window.innerWidth;
+    };
+    var setRatio = function (w, h) { if (w && h) lightbox.style.setProperty('--ar', (w / h).toFixed(4)); };
+
+    function fill(i) {
+      var link = photoLinks[i];
+      var thumb = thumbOf(i);
+      var d = link.dataset;
+      lbCurrent = i;
+      setRatio(thumb.naturalWidth, thumb.naturalHeight);
+      lbImg.removeAttribute('srcset');
+      // a miniatura ja carregada; se ainda nao baixou (lazy), a versao de 1200
+      lbImg.src = thumb.currentSrc || d.full.split(' ')[0];
+      lbImg.alt = thumb.alt;
+      lbName.textContent = d.title || '';
+      lbPlace.textContent = d.place || '';
+      lbExif.textContent = [d.camera, d.settings].filter(Boolean).join(' · ');
+      lbCount.textContent = two(i + 1) + ' / ' + two(photoLinks.length);
+      lbSource.href = link.href;
+      return lbImg.decode().then(function () {
+        setRatio(lbImg.naturalWidth, lbImg.naturalHeight);
+      }, noop);
+    }
+
+    // a versao grande, pedida so agora; a atual continua na tela ate ela chegar
+    function upgrade() {
+      var i = lbCurrent;
+      if (!lightbox.open || lbImg.getAttribute('srcset')) return;
+      lbImg.sizes = '(max-width: 640px) 100vw, 78vw';
+      lbImg.srcset = photoLinks[i].dataset.full;
+    }
+
+    function morph(update, done) {
+      lbBusy = true;
+      root.classList.add('is-viewing');
+      var t = document.startViewTransition(update);
+      t.finished.catch(noop).then(function () {
+        root.classList.remove('is-viewing');
+        lbBusy = false;
+        if (done) done();
+      });
+    }
+
+    function openPhoto(i) {
+      if (lbBusy) return;
+      var thumb = frameOf(i);
+      var show = function () {
+        document.body.classList.add('is-locked');
+        lightbox.showModal();
+      };
+      if (!canMorph() || !onScreen(thumb)) {
+        lightbox.classList.add('lightbox--fade');
+        fill(i).then(upgrade);
+        show();
+        return;
+      }
+      lightbox.classList.remove('lightbox--fade');
+      thumb.style.viewTransitionName = 'lightbox-photo';
+      morph(function () {
+        thumb.style.viewTransitionName = '';
+        lbImg.style.viewTransitionName = 'lightbox-photo';
+        show();
+        return fill(i);
+      }, function () {
+        lbImg.style.viewTransitionName = '';
+        upgrade();
+      });
+    }
+
+    function step(dir) {
+      if (lbBusy) return;
+      var i = (lbCurrent + dir + photoLinks.length) % photoLinks.length;
+      if (!canMorph()) { fill(i).then(upgrade); return; }
+      lbImg.style.viewTransitionName = 'lightbox-photo';
+      morph(function () { return fill(i); }, function () {
+        lbImg.style.viewTransitionName = '';
+        upgrade();
+      });
+    }
+
+    function closePhoto() {
+      if (lbBusy || !lightbox.open) return;
+      var link = photoLinks[lbCurrent];
+      var thumb = frameOf(lbCurrent);
+      var hide = function () { lightbox.close(); };
+      if (!canMorph() || !onScreen(thumb)) { hide(); return; }
+      lbImg.style.viewTransitionName = 'lightbox-photo';
+      morph(function () {
+        lbImg.style.viewTransitionName = '';
+        hide();
+        thumb.style.viewTransitionName = 'lightbox-photo';
+        link.focus({ preventScroll: true });
+      }, function () { thumb.style.viewTransitionName = ''; });
+    }
+
+    photoLinks.forEach(function (link, i) {
+      link.addEventListener('click', function (e) {
+        // ctrl/cmd/shift-clique continua abrindo o Unsplash numa aba
+        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        openPhoto(i);
+      });
+    });
+
+    // Esc: o <dialog> dispara 'cancel'; trocamos pelo fechamento animado. Se o
+    // navegador fechar mesmo assim (Esc repetido), o 'close' arruma o resto.
+    lightbox.addEventListener('cancel', function (e) { e.preventDefault(); closePhoto(); });
+    lightbox.addEventListener('close', function () {
+      document.body.classList.remove('is-locked');
+      lbImg.style.viewTransitionName = '';
+    });
+    lightbox.querySelector('.lightbox__close').addEventListener('click', closePhoto);
+    lightbox.querySelector('.lightbox__nav--prev').addEventListener('click', function () { step(-1); });
+    lightbox.querySelector('.lightbox__nav--next').addEventListener('click', function () { step(1); });
+    // clique no veu (fora da foto, da legenda e dos botoes) fecha
+    lightbox.addEventListener('click', function (e) { if (e.target === lightbox) closePhoto(); });
+    lightbox.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+    });
+
+    // swipe horizontal no toque
+    var swipeX = null;
+    var swipeY = null;
+    lightbox.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse') return;
+      swipeX = e.clientX; swipeY = e.clientY;
+    });
+    lightbox.addEventListener('pointerup', function (e) {
+      if (swipeX === null) return;
+      var dx = e.clientX - swipeX;
+      var dy = e.clientY - swipeY;
+      swipeX = swipeY = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+    });
+    lightbox.addEventListener('pointercancel', function () { swipeX = swipeY = null; });
   }
 
   /* --- Rede do hero: um modelo SIR -----------------------------------------

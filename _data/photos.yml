@@ -3,13 +3,20 @@
 # Unsplash (ver DESIGN.md secao 6): <file>-640/-1200.webp na galeria e
 # <file>-1280/-2400.webp na panoramica do Contact.
 # 'shape' escolhe o recorte na galeria: tall, wide ou square.
+#
+# Galeria em tela cheia (js/main.js): cada foto abre no visualizador com legenda.
+# 'title' e 'place' (opcional) formam a primeira linha; 'camera' e 'settings' (dados
+# EXIF do Unsplash: distancia focal, abertura, exposicao, ISO) a segunda; 'unsplash'
+# e o id da foto, destino do link sem JS e do "View on Unsplash". Ha uma terceira
+# largura, <file>-2400.webp, pedida so quando a foto e aberta, nunca no carregamento.
+# O Unsplash so informa a data de upload, nao a da captura: por isso nao ha ano.
 
 gallery:
-  - { file: niemeyer,     shape: tall,   alt: "The curved underside of the Oscar Niemeyer Museum against a pale sky" }
-  - { file: ferris-wheel, shape: wide,   alt: "A ferris wheel and green fountains lit up at night over a lake" }
-  - { file: shuttle,      shape: square, alt: "A toy space shuttle resting among cacti on dry soil" }
-  - { file: greenhouse,   shape: wide,   alt: "A glass greenhouse lit in pink and green at night, behind a field of flowers" }
-  - { file: blossom,      shape: tall,   alt: "Pink cherry blossoms against a blue sky" }
+  - { file: niemeyer,     shape: tall,   unsplash: ySF0-2YQgQY, title: "Oscar Niemeyer Museum", place: Curitiba, camera: Samsung NX2000, settings: "30mm · f/3.2 · 1/1600s · ISO 100", alt: "The curved underside of the Oscar Niemeyer Museum against a pale sky" }
+  - { file: ferris-wheel, shape: wide,   unsplash: MXapnS4NiXI, title: "Barigui Park at night", place: Curitiba, camera: Samsung NX2000, settings: "30mm · f/11 · 15s · ISO 100", alt: "A ferris wheel and green fountains lit up at night over a lake" }
+  - { file: shuttle,      shape: square, unsplash: QheRCmbcqUc, title: "A shuttle among cacti", camera: Samsung NX2000, settings: "30mm · f/3.2 · 1/80s · ISO 200", alt: "A toy space shuttle resting among cacti on dry soil" }
+  - { file: greenhouse,   shape: wide,   unsplash: Uwe4vdyWydA, title: "Botanical Garden greenhouse", place: Curitiba, camera: Samsung NX2000, settings: "30mm · f/3.2 · 2s · ISO 100", alt: "A glass greenhouse lit in pink and green at night, behind a field of flowers" }
+  - { file: blossom,      shape: tall,   unsplash: a9QkabkpdMs, title: "Cherry blossoms, Botanical Garden", place: Curitiba, camera: Samsung NX2000, settings: "30mm · f/2.8 · 1/1000s · ISO 100", alt: "Pink cherry blossoms against a blue sky" }
 
 contact:
   file: rio

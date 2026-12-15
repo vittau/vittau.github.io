@@ -50,7 +50,7 @@ O Chrome no macOS tem largura mínima de janela de ~500px — para testar 320/37
 
 **Tecnologias vêm de `_data/tech.yml`**, em três níveis: `ai` (cartão de texto em destaque — o Devicon não tem logo de OpenAI/Claude), `featured` (8 tiles grandes, com `note`) e `more` (11 chips pequenos). Cada item aponta por `id` para um `<symbol id="tech-…">` em `_includes/tech-sprite.html`, que hoje só contém os 19 usados. `mono: true` marca a arte preto-e-branco (hoje só Next.js), que herda a cor do texto via `currentColor` — sem isso ela sumiria em um dos temas. Valores com vírgula dentro de `{ … }` precisam de aspas.
 
-**Fotos vêm de `_data/photos.yml`** (`gallery` no About, `contact` na panorâmica), arquivos em `img/photos/` em duas larguras cada.
+**Fotos vêm de `_data/photos.yml`** (`gallery` no About, `contact` na panorâmica), arquivos em `img/photos/` em duas larguras cada. As da galeria abrem num visualizador em tela cheia com legenda (título, lugar, câmera e EXIF do Unsplash, também no YAML) e têm uma terceira largura, `-2400`, que só é pedida quando a foto é aberta — não a coloque em `srcset` de miniatura nem em preload.
 
 **Ícones.** Dois sprites, ambos inline no HTML:
 - `_includes/icons.html` — UI e redes sociais, monocromáticos com `currentColor`.
@@ -66,7 +66,7 @@ Ao regerar o sprite a partir do [Devicon](https://github.com/devicons/devicon) (
 
 Se for editar o include por script, **não ancore no primeiro `<svg` do arquivo**: o comentário de cabeçalho contém um exemplo de uso, e já inseri um `<defs>` inteiro dentro do comentário por causa disso.
 
-**JS.** `js/main.js`, ~550 linhas, sem dependências: tema (com script bloqueante no `<head>` para não piscar), menu mobile, scrollspy, reveal on scroll, os nós da linha do tempo, os últimos posts do blog e a rede em canvas do hero (modelo SIR num grafo aleatório; pausa fora da viewport). Tudo degrada sem JS e desliga sob `prefers-reduced-motion`. O parallax das fotos e o preenchimento da linha do tempo são CSS puro (`animation-timeline: view()`).
+**JS.** `js/main.js`, ~750 linhas, sem dependências: tema (com script bloqueante no `<head>` para não piscar, e a troca em círculo por View Transition), menu mobile, scrollspy, reveal on scroll, os nós da linha do tempo, os últimos posts do blog, o visualizador de fotos da galeria e a rede em canvas do hero (modelo SIR num grafo aleatório; pausa fora da viewport). Tudo degrada sem JS e desliga sob `prefers-reduced-motion`. O parallax das fotos e o preenchimento da linha do tempo são CSS puro (`animation-timeline: view()`).
 
 **Imagens.** `img/photo.webp` no hero (quadrada, recortada em 4:5). Fotos da galeria e do Contact em `img/photos/`, a partir dos originais do Unsplash do Vitor. Sem encoder WebP na máquina (`sips`, ImageIO, `cwebp` e ImageMagick não servem): a conversão é feita com o Chrome headless, desenhando a imagem num `<canvas>` e lendo `toDataURL('image/webp', 0.8)` (receita completa em `DESIGN.md` §6).
 

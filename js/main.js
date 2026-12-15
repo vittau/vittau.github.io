@@ -148,6 +148,61 @@
     Array.prototype.forEach.call(jobs, function (el) { lit.observe(el); });
   }
 
+  /* --- Ultimos posts do blog ------------------------------------------------
+   * O blog e outro repositorio no mesmo dominio, entao a lista nao sai do build:
+   * le /blog/feed.xml (RSS do jekyll-feed) quando a secao se aproxima da tela e
+   * mostra os tres posts mais recentes. Sem JS ou se o feed falhar, a lista fica
+   * escondida e sobra o link "All posts on the blog".
+   */
+  var latest = document.getElementById('blog-latest');
+  if (latest && window.fetch && window.DOMParser) {
+    var loadLatest = function () {
+      fetch(latest.getAttribute('data-feed'))
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+        .then(function (xml) {
+          var doc = new DOMParser().parseFromString(xml, 'application/xml');
+          var items = Array.prototype.slice.call(doc.querySelectorAll('item'), 0, 3);
+          items.forEach(function (item) {
+            var title = (item.querySelector('title') || {}).textContent;
+            var href = (item.querySelector('link') || {}).textContent;
+            var date = new Date((item.querySelector('pubDate') || {}).textContent);
+            var url;
+            try { url = new URL(href, location.href); } catch (e) { return; }
+            // so links do proprio dominio, e sempre como caminho relativo
+            if (!title || !/(^|\.)vitormach\.dev$|^localhost$/.test(url.hostname)) return;
+            var a = document.createElement('a');
+            a.href = url.pathname;
+            var t = document.createElement('span');
+            t.className = 'writing__title';
+            t.textContent = title.trim();
+            a.appendChild(t);
+            if (!isNaN(date)) {
+              var d = document.createElement('time');
+              d.className = 'writing__date';
+              d.dateTime = date.toISOString().slice(0, 10);
+              d.textContent = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+              a.appendChild(d);
+            }
+            var li = document.createElement('li');
+            li.appendChild(a);
+            latest.appendChild(li);
+          });
+          if (latest.children.length) latest.hidden = false;
+        })
+        .catch(function () { /* fica so o link para o blog */ });
+    };
+    if ('IntersectionObserver' in window) {
+      var feedObs = new IntersectionObserver(function (entries) {
+        if (!entries[0].isIntersecting) return;
+        feedObs.disconnect();
+        loadLatest();
+      }, { rootMargin: '800px 0px' });
+      feedObs.observe(latest.parentNode);
+    } else {
+      loadLatest();
+    }
+  }
+
   /* --- Rede do hero: um modelo SIR -----------------------------------------
    * Decorativa, e um easter egg sem legenda na pagina: uma epidemia SIR num grafo
    * aleatorio de vizinhos mais proximos (o artigo do doutorado discute uma

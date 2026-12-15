@@ -1,0 +1,54 @@
+<!-- Secao Projects. Projetos pessoais em _data/projects.yml, icones em img/projects/.
+     Abaixo, os posts mais recentes do blog: lidos de /blog/feed.xml pelo js/main.js
+     (o blog e outro repositorio, entao nao ha como montar a lista no build). Sem JS,
+     ou se o feed falhar, fica so o link para o blog. -->
+<section class="section" id="projects">
+  <div class="container">
+    <header class="shead shead--split reveal">
+      <p class="kicker"><span class="kicker__idx">04</span>Projects</p>
+      <h2>Things I build on my own time.</h2>
+    </header>
+
+    <ul class="projects">
+      {% for p in site.data.projects %}
+      {% assign main = p.links | first %}
+      <li class="project reveal" style="--i: {{ forloop.index0 }}">
+        <div class="project__top">
+          <img class="project__icon{% if p.icon_fill %} project__icon--fill{% endif %}"
+               src="{{ "/img/projects/" | append: p.icon | relative_url }}"
+               alt="" width="64" height="64" loading="lazy" decoding="async">
+          <p class="project__meta">{{ p.platform }}<br>{{ p.year }}</p>
+        </div>
+        <h3><a class="project__name" href="{% if main.url contains '://' %}{{ main.url }}{% else %}{{ main.url | relative_url }}{% endif %}"{% if main.url contains '://' %} target="_blank" rel="noopener"{% endif %}>{{ p.name }}</a></h3>
+        <p class="project__text">{{ p.text }}</p>
+        <ul class="tags">
+          {% for item in p.stack %}<li class="tag">{{ item }}</li>{% endfor %}
+        </ul>
+        <div class="project__links">
+          {% for l in p.links %}
+          {% if l.url contains '://' %}
+          <a class="link-arrow" href="{{ l.url }}" target="_blank" rel="noopener">
+          {% else %}
+          <a class="link-arrow" href="{{ l.url | relative_url }}">
+          {% endif %}
+            {{ l.label }}<span class="sr-only"> &mdash; {{ p.name }}</span>
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-out"></use></svg>
+          </a>
+          {% endfor %}
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+
+    <div class="writing reveal">
+      <p class="kicker">Latest on the blog</p>
+      <div class="writing__body">
+        <ol class="writing__list" id="blog-latest" data-feed="{{ "/blog/feed.xml" | relative_url }}" hidden></ol>
+        <a class="link-arrow" href="{{ "/blog/" | relative_url }}">
+          All posts on the blog
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow-out"></use></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

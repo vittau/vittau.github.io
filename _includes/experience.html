@@ -1,4 +1,4 @@
-<!-- Secao Experience. Um item por arquivo em _posts/, mais recente primeiro. -->
+<!-- Secao Experience. Um item por arquivo em _jobs/ (colecao sem saida), mais recente primeiro. -->
 <section class="section" id="works">
   <div class="container">
     <div class="works__grid">
@@ -9,7 +9,8 @@
       </header>
 
       <ol class="ledger">
-        {% for post in site.posts %}
+        {% assign jobs = site.jobs | sort: "date" | reverse %}
+        {% for post in jobs %}
         {% assign y0 = post.project-start-date | split: " " | last %}
         {% assign y1 = post.project-end-date | split: " " | last %}
         {% if y1 == "Present" %}{% assign y1 = "now" %}{% endif %}

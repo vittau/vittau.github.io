@@ -1,0 +1,57 @@
+/* Pagina 404 (_layouts/error.html). Paleta e tipografia vem dos tokens do site. */
+.error__wrap {
+  width: min(42rem, calc(100% - 2 * var(--gutter)));
+  margin-inline: auto;
+}
+.error__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding-block: var(--sp-6);
+  border-bottom: 1px solid var(--line);
+}
+.error__main { padding-block: var(--sp-9) var(--sp-10); }
+.error__code {
+  font-family: var(--font-serif);
+  font-size: clamp(4.5rem, 14vw, 8rem);
+  font-style: italic;
+  font-weight: 400;
+  line-height: .9;
+  color: var(--accent-ink);
+  font-synthesis: none;
+}
+.error__main h1 {
+  margin-top: var(--sp-5);
+  font-family: var(--font-serif);
+  font-size: var(--fs-h2);
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -.02em;
+  font-synthesis: none;
+}
+.error__main h1 em { font-style: italic; font-weight: 400; }
+.error__lead { margin-top: var(--sp-5); max-width: 46ch; color: var(--text-muted); font-size: var(--fs-lead); }
+.error__links { margin-top: var(--sp-7); border-top: 1px solid var(--line); }
+.error__links li { border-bottom: 1px solid var(--line); }
+.error__links a {
+  display: block;
+  padding-block: var(--sp-4);
+  transition: padding-left var(--dur-slow) var(--ease-out);
+}
+.error__links a:hover { padding-left: var(--sp-2); }
+.error__title {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 1.3125rem;
+  line-height: 1.25;
+  color: var(--text);
+}
+.error__links a:hover .error__title { color: var(--accent-ink); }
+.error__meta {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}

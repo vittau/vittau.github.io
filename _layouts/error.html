@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+{% include head.html %}
+<body class="error">
+  {% include icons.html %}
+  <a class="skip-link" href="#main">Skip to content</a>
+  <!-- Servida pelo GitHub Pages em qualquer endereco inexistente do dominio, em qualquer
+       profundidade: todo link e asset aqui precisa ser absoluto (relative_url ja e). -->
+  <header class="error__header error__wrap">
+    <a class="brand" href="{{ "/" | relative_url }}" aria-label="Vitor Machado, home page">
+      <svg class="brand__mark" aria-hidden="true" focusable="false"><use href="#i-diamond"></use></svg>
+      <span>vitor machado</span>
+    </a>
+    <button class="theme-toggle" id="theme-toggle" type="button" role="switch" aria-checked="false" aria-label="Switch to dark theme">
+      <svg class="icon theme-toggle__sun" aria-hidden="true" focusable="false"><use href="#i-sun"></use></svg>
+      <svg class="icon theme-toggle__moon" aria-hidden="true" focusable="false"><use href="#i-moon"></use></svg>
+    </button>
+  </header>
+  <main id="main" class="error__wrap error__main">{{ content }}</main>
+  <script src="{{ "/js/main.js" | relative_url }}" defer></script>
+</body>
+</html>

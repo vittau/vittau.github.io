@@ -5,10 +5,10 @@ baseurl: ""   # site na raiz do dominio proprio (CNAME). Com "/" os filtros de U
 # Site settings
 title: Vitor Machado
 author: Vitor Machado
-email: vitor.p.mach@gmail.com
 description: "Software architect and Doctor of Systems Engineering and Computer Science. Ten years building web products end to end."
-keywords: "software architect,tech lead,typescript,react,next.js,node,aws,artificial intelligence,temporal logic,rio de janeiro"
-image: "/favicon.png"
+keywords: "software architect,tech lead,typescript,react,next.js,node,aws,artificial intelligence,temporal logic,curitiba"
+image: "/img/social.png"     # cartao social padrao, 1200x630
+image_alt: "Vitor Machado — software architect and DSc in Artificial Intelligence"
 
 # Color settings (hex-codes without the leading hash-tag).
 # Trocar estes valores repinta o site inteiro: _includes/css/main.css os le via Liquid.
@@ -68,6 +68,13 @@ social:
 # Build settings
 markdown: kramdown
 permalink: pretty
+
+# Empregos da linha do tempo (Experience): um arquivo por emprego em _jobs/, so front
+# matter. 'output: false' e o ponto: como _posts, cada um gerava uma copia inteira da
+# home numa URL propria, indexavel. Ordem: campo 'date', mais recente primeiro.
+collections:
+  jobs:
+    output: false
 
 # Files not published to the site
 exclude:

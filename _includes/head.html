@@ -7,22 +7,45 @@
   <meta name="keywords" content="{{ site.keywords }}">
   <meta name="author" content="{{ site.author }}">
   <link rel="canonical" href="{{ page.url | replace:'index.html','' | absolute_url }}">
+  {% if page.robots %}<meta name="robots" content="{{ page.robots }}">{% endif %}
 
+  <!-- Cartao de compartilhamento: toda imagem social do site tem 1200x630
+       (img/social.png na home, img/micboost/social.png no MicBoost). -->
   <meta content="website" property="og:type">
   <meta content="{{ site.title }}" property="og:site_name">
   <meta content="{{ page.title | default: site.title }}" property="og:title">
   <meta content="{{ page.description | default: site.description }}" property="og:description">
-  <meta content="{% if page.layout == "product" %}{{ page.url | absolute_url }}{% else %}{{ site.url }}{% endif %}" property="og:url">
+  <meta content="{{ page.url | replace:'index.html','' | absolute_url }}" property="og:url">
   <meta content="{{ page.image | default: site.image | absolute_url }}" property="og:image">
-  <meta name="twitter:card" content="{% if page.layout == "product" %}summary_large_image{% else %}summary{% endif %}">
-  {% if page.layout == "product" %}
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="MicBoost — make your microphone louder on Mac">
-  <meta name="twitter:title" content="{{ page.title }}">
-  <meta name="twitter:description" content="{{ page.description }}">
-  <meta name="twitter:image" content="{{ page.image | absolute_url }}">
-  <meta name="twitter:image:alt" content="MicBoost — make your microphone louder on Mac">
+  <meta property="og:image:alt" content="{{ page.image_alt | default: site.image_alt }}">
+  <meta name="twitter:card" content="summary_large_image">
+
+  {% if page.url == "/" %}
+  <!-- Dados estruturados da home: quem e o Vitor, para o Google montar o painel de
+       uma busca pelo nome. 'sameAs' sai das redes em _config.yml. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "@id": "{{ "/#person" | absolute_url }}",
+    "name": {{ site.author | jsonify }},
+    "url": {{ "/" | absolute_url | jsonify }},
+    "image": {{ "/img/photo.webp" | absolute_url | jsonify }},
+    "description": {{ site.description | jsonify }},
+    "jobTitle": "Software Architect",
+    "worksFor": { "@type": "Organization", "name": "Ferreira Costa", "url": "https://www.ferreiracosta.com" },
+    "alumniOf": {
+      "@type": "CollegeOrUniversity",
+      "name": "Federal University of Rio de Janeiro",
+      "alternateName": "UFRJ",
+      "url": "https://www.ufrj.br"
+    },
+    "knowsAbout": ["Software architecture", "Agentic AI", "TypeScript", "Node.js", "React", "AWS", "Temporal logic", "Artificial Intelligence"],
+    "sameAs": {{ site.social | map: "url" | jsonify }}
+  }
+  </script>
   {% endif %}
 
   <!-- Favicon: o losango da marca (◇) com um no no centro. O .ico leva 16/32/48
@@ -57,5 +80,6 @@
     {% include css/main.css %}
     {% if page.layout == "product" %}{% include css/product.css %}{% endif %}
     {% if page.layout == "legal" %}{% include css/legal.css %}{% endif %}
+    {% if page.layout == "error" %}{% include css/error.css %}{% endif %}
   </style>
 </head>

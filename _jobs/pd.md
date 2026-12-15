@@ -1,8 +1,6 @@
 ---
 title: Passei Direto
-layout: default
 date: 2021-11-01
-modal-id: 5
 thumbnail: pd-thumbnail.png
 logo-ratio: 5.105      # largura/altura do PNG recortado
 logo-scale: 1.06       # compensa a densidade de tinta (1 = neutro)

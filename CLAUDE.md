@@ -18,7 +18,7 @@ gem install jekyll && jekyll serve      # http://localhost:4000
 
 # 2. Renderizador Liquid mínimo (rota usada nos redesenhos)
 # LiquidJS (npm i liquidjs js-yaml, fora do repo) com jekyllInclude: true e
-# dynamicPartials: false; carrega _config.yml, _data/ e o front matter de _posts/,
+# dynamicPartials: false; carrega _config.yml, _data/ e o front matter de _jobs/ como site.jobs,
 # define relative_url/absolute_url e cospe um index.html servido por
 # python3 -m http.server. Suficiente para conferir layout; não é o Jekyll.
 ```
@@ -29,7 +29,7 @@ O Chrome no macOS tem largura mínima de janela de ~500px — para testar 320/37
 
 ## Arquitetura
 
-**Single-page.** `index.html` é só front matter apontando para `_layouts/default.html`, que monta a página concatenando includes nesta ordem: `head` → `icons` → `tech-sprite` → `nav` → `hero` → `about` → `knowledge` (Stack) → `experience` (Experience) → `academic` → `contact` → `footer` → `js`. Toda a edição de conteúdo acontece em `_includes/*.html`, `_posts/` e `_data/`; `index.html` praticamente nunca muda.
+**Single-page.** `index.html` é só front matter apontando para `_layouts/default.html`, que monta a página concatenando includes nesta ordem: `head` → `icons` → `tech-sprite` → `nav` → `hero` → `about` → `knowledge` (Stack) → `experience` (Experience) → `projects` (Projects) → `academic` → `contact` → `footer` → `js`. Toda a edição de conteúdo acontece em `_includes/*.html`, `_jobs/` e `_data/`; `index.html` praticamente nunca muda.
 
 **Sem frameworks, sem build.** Não há Bootstrap, jQuery, Sass nem bundler. CSS escrito à mão com custom properties, JS puro. A única dependência de terceiro em runtime é o GA4. Fontes, ícones e logos são servidos do próprio domínio. **Não reintroduza CDNs** — é uma decisão explícita (`DESIGN.md` §1, §6).
 
@@ -42,9 +42,11 @@ O Chrome no macOS tem largura mínima de janela de ~500px — para testar 320/37
 
 **`baseurl` é `""`, não `"/"`.** Com `"/"`, `| prepend: site.baseurl` produz `//img/...`, que o navegador lê como URL protocolo-relativa e tenta buscar em `https://img/...`. Use sempre `| relative_url` e `| absolute_url`, nunca `| prepend: site.baseurl`.
 
-**Experiência profissional vem de `_posts/`.** Cada arquivo é um emprego, sem corpo — só front matter. `_includes/experience.html` itera `site.posts` gerando uma linha do tempo. Campos: `title`, `thumbnail` (resolvido contra `img/portfolio/`; PNG recortado e com fundo transparente — se ausente, o item fica sem cartão de logo), `logo-ratio` e `logo-scale` (equilibram o tamanho visual dos logos; ver `DESIGN.md` §3 e §6), `alt`, `description`, `client`, `project-start-date`, `project-end-date` (os anos da linha do tempo saem da última palavra desses dois; `Present` vira "now"), `category` (o cargo), `highlights` (lista de projetos, um por linha) e `stack` e `link` (opcionais). A ordem é a de `site.posts` (mais recente primeiro, pelo campo `date`).
+**Experiência profissional vem de `_jobs/`**, uma coleção declarada no `_config.yml` com `output: false`. Cada arquivo é um emprego, sem corpo — só front matter. `_includes/experience.html` itera `site.jobs | sort: "date" | reverse` gerando uma linha do tempo. Campos: `title`, `date` (só ordena), `thumbnail` (resolvido contra `img/portfolio/`; PNG recortado e com fundo transparente — se ausente, o item fica sem cartão de logo), `logo-ratio` e `logo-scale` (equilibram o tamanho visual dos logos; ver `DESIGN.md` §3 e §6), `alt`, `description`, `client`, `project-start-date`, `project-end-date` (os anos da linha do tempo saem da última palavra desses dois; `Present` vira "now"), `category` (o cargo), `highlights` (lista de projetos, um por linha) e `stack` e `link` (opcionais).
 
-Como os posts declaram `layout: default`, cada um gera uma cópia inteira da home numa URL própria (`permalink: pretty`). É um efeito colateral inofensivo herdado do tema, não uma página de post real.
+**Não volte a usar `_posts/` para os empregos.** Era assim até dezembro de 2026, e cada post com `layout: default` gerava uma cópia inteira da home numa URL própria, com espaço no caminho (o `category` entra no permalink: `/software%20architect/2025/08/01/ferreiracosta/`), título próprio e `canonical` apontando para si mesma — seis páginas duplicadas indexáveis competindo com a home. `output: false` faz os documentos existirem só como dados.
+
+**Projetos pessoais vêm de `_data/projects.yml`** (seção Projects, `_includes/projects.html`): MicBoost, DoomDeckLauncher e Top Gear 2 Recomp, os que o Vitor quer divulgar — não acrescente outro repositório dele sem ele pedir. Ícones em `img/projects/` (WebP de 192px tirados dos próprios repositórios; `icon_fill: true` arredonda a arte que ocupa o quadrado inteiro). Links com `://` abrem em nova aba; os demais passam por `relative_url`. Abaixo dos cartões, "Latest on the blog": o `js/main.js` lê `/blog/feed.xml` quando a seção chega a 800px da tela e lista os três posts mais recentes (só links do próprio domínio, montados com `textContent`). Sem JS ou com o feed fora do ar, a lista fica `hidden` e resta o link para o blog.
 
 **Tecnologias vêm de `_data/tech.yml`**, em três níveis: `ai` (cartão de texto em destaque — o Devicon não tem logo de OpenAI/Claude), `featured` (8 tiles grandes, com `note`) e `more` (11 chips pequenos). Cada item aponta por `id` para um `<symbol id="tech-…">` em `_includes/tech-sprite.html`, que hoje só contém os 19 usados. `mono: true` marca a arte preto-e-branco (hoje só Next.js), que herda a cor do texto via `currentColor` — sem isso ela sumiria em um dos temas. Valores com vírgula dentro de `{ … }` precisam de aspas.
 
@@ -64,11 +66,19 @@ Ao regerar o sprite a partir do [Devicon](https://github.com/devicons/devicon) (
 
 Se for editar o include por script, **não ancore no primeiro `<svg` do arquivo**: o comentário de cabeçalho contém um exemplo de uso, e já inseri um `<defs>` inteiro dentro do comentário por causa disso.
 
-**JS.** `js/main.js`, ~420 linhas, sem dependências: tema (com script bloqueante no `<head>` para não piscar), menu mobile, scrollspy, reveal on scroll, os nós da linha do tempo e a rede em canvas do hero (modelo SIR num grafo aleatório; pausa fora da viewport). Tudo degrada sem JS e desliga sob `prefers-reduced-motion`. O parallax das fotos e o preenchimento da linha do tempo são CSS puro (`animation-timeline: view()`).
+**JS.** `js/main.js`, ~550 linhas, sem dependências: tema (com script bloqueante no `<head>` para não piscar), menu mobile, scrollspy, reveal on scroll, os nós da linha do tempo, os últimos posts do blog e a rede em canvas do hero (modelo SIR num grafo aleatório; pausa fora da viewport). Tudo degrada sem JS e desliga sob `prefers-reduced-motion`. O parallax das fotos e o preenchimento da linha do tempo são CSS puro (`animation-timeline: view()`).
 
-**Imagens.** `img/photo.webp` no hero (quadrada, recortada em 4:5); `img/photo-about.webp` não é mais usada. Fotos da galeria e do Contact em `img/photos/`, a partir dos originais do Unsplash do Vitor. Sem encoder WebP na máquina (`sips`, ImageIO, `cwebp` e ImageMagick não servem): a conversão é feita com o Chrome headless, desenhando a imagem num `<canvas>` e lendo `toDataURL('image/webp', 0.8)` (receita completa em `DESIGN.md` §6).
+**Imagens.** `img/photo.webp` no hero (quadrada, recortada em 4:5). Fotos da galeria e do Contact em `img/photos/`, a partir dos originais do Unsplash do Vitor. Sem encoder WebP na máquina (`sips`, ImageIO, `cwebp` e ImageMagick não servem): a conversão é feita com o Chrome headless, desenhando a imagem num `<canvas>` e lendo `toDataURL('image/webp', 0.8)` (receita completa em `DESIGN.md` §6).
 
 **Fontes.** Auto-hospedadas em `fonts/`, subsets latin e latin-ext em `woff2`: Newsreader (títulos; só 500 romana e 400 itálica, estáticas no tamanho óptico 72), Geist (texto, variável) e Geist Mono (rótulos e metadados). O `unicode-range` faz o navegador baixar só o subset que a página usa.
+
+**Metadados e SEO.** O `head.html` serve todas as páginas: título, descrição e imagem vêm do front matter (`title`, `description`, `image`, `image_alt`) com fallback no `_config.yml`. Toda imagem social tem 1200×630 e usa `summary_large_image`. A da home é `img/social.png`, gerada no Chrome headless a partir de `_design/social-card.html` (o `_` impede o Jekyll de publicá-la; o comentário no topo tem o comando). Só a home (`page.url == "/"`) leva o JSON-LD `Person`, com `sameAs` tirado de `site.social`. `robots: noindex` no front matter vira a meta tag correspondente. `sitemap.txt` é um sitemap em texto, listado no `robots.txt`; o Cloudflare (robots.txt gerenciado) acrescenta os content signals dele acima do nosso arquivo.
+
+**Outras páginas deste repo**, cada uma com layout próprio mas o mesmo `head.html`, tokens e controle de tema:
+- `micboost/` — página de produto (`_layouts/product.html`, `_includes/css/product.css`; ver `DESIGN.md` §7).
+- `alchemy-rush/privacy/` — política de privacidade do jogo Alchemy Rush! (`_layouts/legal.html`, `css/legal.css`); `app-ads.txt` na raiz é do mesmo jogo (AdMob).
+- `404.html` — página de erro (`_layouts/error.html`, `css/error.css`, `noindex`). O GitHub Pages a serve em qualquer endereço inexistente, em qualquer profundidade: links e assets dela precisam ser absolutos.
+- `cabana-triangular/` — app/PWA autocontido (HTML, service worker e assets próprios), um presente pessoal; não usa nada do tema e fica fora do sitemap.
 
 **Conteúdo estático fora do Jekyll.** `ppal/` contém quatro apresentações reveal.js autocontidas (`masters`, `qualif`, `socnet`, `socnet-diffusion`) — HTML/CSS/JS próprios, copiados as-is pelo Jekyll e linkadas do cartão "Talks & slides" do Academic. Não compartilham nada com o tema do site; edite-as isoladamente.
 

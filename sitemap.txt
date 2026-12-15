@@ -1,6 +1,7 @@
-http://www.vitormach.dev
-http://www.vitormach.dev/blog
-http://www.vitormach.dev/darkenizer
-http://www.vitormach.dev/Edools-RPS-XML
-http://www.vitormach.dev/geradoresoterico
-http://www.vitormach.dev/micboost/
+https://www.vitormach.dev/
+https://www.vitormach.dev/blog/
+https://www.vitormach.dev/micboost/
+https://www.vitormach.dev/antivirus-95/
+https://www.vitormach.dev/darkenizer/
+https://www.vitormach.dev/Edools-RPS-XML/
+https://www.vitormach.dev/geradoresoterico/

@@ -415,6 +415,7 @@ body.is-locked { overflow: hidden; }
   white-space: nowrap;
 }
 .brand__mark {
+  flex-shrink: 0;   /* numa navbar apertada o flex espremeria o losango ate sumir */
   width: 18px;
   height: 18px;
   color: var(--accent);
@@ -495,6 +496,11 @@ html.no-js .theme-toggle { display: none; }
   transform: scaleX(0);
   transform-origin: left;
   transition: transform var(--dur-slow) var(--ease-out);
+}
+/* Com 7 links a barra inteira so cabe a partir de ~940px; entre o ponto do
+   hamburguer (900px) e 1080px os links ficam mais juntos para sobrar folga. */
+@media (min-width: 901px) and (max-width: 1080px) {
+  .nav__links { gap: var(--sp-4); }
 }
 .nav__link:hover, .nav__link.is-active { color: var(--text); }
 .nav__link.is-active::after { transform: scaleX(1); }
@@ -946,6 +952,107 @@ html.no-js .theme-toggle { display: none; }
   margin-top: var(--sp-2);
 }
 
+/* --- 11b. Projects --------------------------------------------------------- */
+
+.projects {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-4);
+}
+/* cartao como os tiles do Stack: solido, borda fina, sobe e ganha borda coral no hover */
+.project {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding: var(--sp-6);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  transition: transform var(--dur-slow) var(--ease-out),
+              border-color var(--dur-base) var(--ease),
+              box-shadow var(--dur-slow) var(--ease-out);
+}
+.project:hover {
+  transform: translateY(-4px);
+  border-color: rgba(var(--brand-coral-rgb), .55);
+  box-shadow: var(--shadow);
+}
+.project__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-4);
+}
+/* icone do proprio projeto: e conteudo, como os logos de empresa (cores fora da paleta) */
+.project__icon {
+  width: 64px;
+  height: 64px;
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+.project__icon--fill { border-radius: 14px; }
+.project:hover .project__icon { transform: scale(1.06) rotate(-3deg); }
+.project__meta {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+  text-align: right;
+  color: var(--text-muted);
+}
+.project h3 {
+  margin-top: var(--sp-2);
+  font-family: var(--font-serif);
+  font-size: var(--fs-h3);
+  font-weight: 500;
+  line-height: 1.15;
+  font-synthesis: none;
+}
+.project__name { transition: color var(--dur-base) var(--ease); }
+.project__name:hover { color: var(--accent-ink); }
+.project__text { color: var(--text-muted); }
+.project .tags { margin-top: auto; padding-top: var(--sp-2); }
+.project__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-5);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--line);
+}
+
+/* ultimos posts do blog: mesmo desenho de duas colunas do "Also in the toolbox" */
+.writing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  align-items: baseline;
+  gap: var(--sp-6);
+  margin-top: var(--sp-8);
+  padding-top: var(--sp-6);
+  border-top: 1px solid var(--line);
+}
+.writing__list { margin-bottom: var(--sp-5); }
+.writing__list li + li { border-top: 1px solid var(--line); }
+.writing__list a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-5);
+  padding-block: var(--sp-3);
+  transition: padding-left var(--dur-slow) var(--ease-out);
+}
+.writing__list li:first-child a { padding-top: 0; }
+.writing__list a:hover { padding-left: var(--sp-2); }
+.writing__title {
+  font-family: var(--font-serif);
+  font-size: 1.1875rem;
+  line-height: 1.3;
+}
+.writing__list a:hover .writing__title { color: var(--accent-ink); }
+.writing__date {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
 /* --- 12. Academic ---------------------------------------------------------- */
 
 .academia {
@@ -1250,6 +1357,8 @@ html.no-js .reveal--wipe::after { display: none; }
   .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bento__ai { grid-row: auto; }
   .toolbox { grid-template-columns: 1fr; gap: var(--sp-4); }
+  .projects { grid-template-columns: 1fr; }
+  .writing { grid-template-columns: 1fr; gap: var(--sp-4); }
   .degree, .degree--feature, .talks { grid-column: span 6; }
   .degree:not(.degree--feature) { grid-column: span 3; }
 
@@ -1388,6 +1497,8 @@ html.no-js .reveal--wipe::after { display: none; }
   .job:first-child::before { top: 26px; }
 
   .degree, .degree:not(.degree--feature) { grid-column: span 6; padding: var(--sp-5); }
+  .project { padding: var(--sp-5); }
+  .writing__list a { flex-direction: column; gap: 2px; }
   .talks { padding: var(--sp-5); }
 
   .contact__photo figcaption { top: auto; bottom: 42%; }

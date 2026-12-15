@@ -1,0 +1,44 @@
+# Secao Projects: projetos pessoais que o Vitor quer divulgar, na ordem de exibicao.
+# 'icon' e um WebP de 192px em img/projects/ (ver DESIGN.md secao 6: conversao no
+# Chrome headless). 'icon_fill: true' marca a arte que ocupa o quadrado inteiro e
+# precisa dos cantos arredondados pelo CSS. O primeiro link e o principal.
+# Valores com virgula dentro de { ... } precisam de aspas.
+
+- name: MicBoost
+  icon: micboost.webp
+  platform: macOS menu bar app
+  year: 2026
+  text: >-
+    Makes your microphone louder and clearer on calls, with gain, a three-band voice EQ
+    and a peak limiter. Works with Zoom, Teams, Google Meet, Discord and any other app.
+    Free and open source.
+  stack: [Swift, macOS, Homebrew]
+  links:
+    - { label: Product page, url: /micboost/ }
+    - { label: GitHub, url: "https://github.com/vittau/MicBoost" }
+
+- name: DoomDeckLauncher
+  icon: ddl.webp
+  platform: Steam Deck app
+  year: 2026
+  text: >-
+    A controller-first launcher for community DOOM maps on Steam Deck. Discover a mapset,
+    choose your setup and play from Gaming Mode, powered by DSDA-Doom.
+  stack: [Rust, Slint, Linux]
+  links:
+    - { label: Website, url: "https://doomdecklauncher.com/" }
+    - { label: The story, url: /blog/2026/10/23/doom-deck-launcher }
+    - { label: GitHub, url: "https://github.com/vittau/Doom-Deck-Launcher" }
+
+- name: Top Gear 2 Recomp
+  icon: tg2.webp
+  icon_fill: true
+  platform: Windows · macOS · Linux
+  year: 2026
+  text: >-
+    A static recompilation of the Sega Genesis racer: its 68000 code translated to C and
+    compiled into a native PC game, widescreen and at 60 fps, with no emulator involved.
+    Bring your own cartridge dump.
+  stack: [C, Static recompilation, "68000"]
+  links:
+    - { label: GitHub, url: "https://github.com/vittau/top-gear-2-genesis-pc" }

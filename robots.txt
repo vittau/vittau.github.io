@@ -1,0 +1,5 @@
+# O Cloudflare (robots.txt gerenciado) acrescenta os content signals acima deste arquivo.
+User-agent: *
+Allow: /
+
+Sitemap: https://www.vitormach.dev/sitemap.txt

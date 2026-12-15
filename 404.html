@@ -1,0 +1,32 @@
+---
+layout: error
+title: Page not found
+description: "This page doesn't exist on vitormach.dev."
+permalink: /404.html
+robots: noindex
+---
+<p class="error__code">404</p>
+<h1>Nothing here &mdash; not even <em>possibly</em>.</h1>
+<p class="error__lead">
+  The address may have a typo, or the page has moved. One of these is probably what you were after.
+</p>
+<ul class="error__links">
+  <li>
+    <a href="{{ "/" | relative_url }}">
+      <span class="error__title">Home page</span>
+      <span class="error__meta">Experience, stack and contact</span>
+    </a>
+  </li>
+  <li>
+    <a href="{{ "/blog/" | relative_url }}">
+      <span class="error__title">The blog</span>
+      <span class="error__meta">The Random Ramblings of a Software Developer</span>
+    </a>
+  </li>
+  <li>
+    <a href="{{ "/micboost/" | relative_url }}">
+      <span class="error__title">MicBoost</span>
+      <span class="error__meta">Make your microphone louder on Mac</span>
+    </a>
+  </li>
+</ul>

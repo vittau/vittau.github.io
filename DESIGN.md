@@ -110,16 +110,20 @@ Motion
 |---|---|
 | **Marca** | Losango ◇ (`#i-diamond`, o operador modal "possivelmente") em coral + "vitor machado" em serifa. No hover gira 45° e vira □ ("necessariamente"). |
 | **Favicon** | O ◇ da marca com um nó no centro (um nó da rede do hero), em coral `#E08A7E` sobre carvão `#141316`, num quadrado de cantos arredondados. O blog usa o mesmo desenho invertido: terracota `#AD4F38` sobre papel. Fonte em `favicon.svg` (32×32); `favicon.ico` com 16/32/48px, sendo o de 16 **desenhado à parte** (traço 1.75 num grid de 16, senão o losango embaça na aba); `favicon.png` 256px (também o `og:image`); `apple-touch-icon.png` 180px sem cantos arredondados (o iOS arredonda). Gerados do SVG no Chrome headless com fundo transparente. Não há `<link>` para o SVG de propósito: o navegador o preferiria ao .ico e usaria a versão sem ajuste em 16px. |
-| **Navbar** | Pill flutuante, sticky a `--sp-4` do topo, transparente sobre o hero; ao rolar (`.is-scrolled`) ganha `--glass` com `backdrop-filter`, borda e `--shadow`. Abaixo de **900px** vira hambúrguer com painel de `min(82vw, 340px)` e links em serifa grande. |
+| **Navbar** | Pill flutuante, sticky a `--sp-4` do topo, transparente sobre o hero; ao rolar (`.is-scrolled`) ganha `--glass` com `backdrop-filter`, borda e `--shadow`. Sete links (About, Stack, Experience, Projects, Academic, Contact, Blog); entre 901 e 1080px o espaço entre eles cai de `--sp-5` para `--sp-4`. Abaixo de **900px** vira hambúrguer com painel de `min(82vw, 340px)` e links em serifa grande. |
 | **Cabeçalho de seção** (`.shead`) | `.kicker` em mono ("01 — ABOUT") + uma **frase** em serifa como `h2`, não um rótulo genérico. `.shead--split` põe o rótulo numa coluna estreita e a frase na larga. |
 | **Botões** (`.btn`) | `--primary` (`--accent-solid`, sombra coral) e `--ghost` (contorno `--line-strong`). Pill; hover eleva 2px e a seta anda 3px. |
 | **Cartões** | `--surface` sólido, borda 1px `--line`, `--r-lg`. Sem vidro e sem sombra em repouso. Hover (onde há): eleva 4px, borda coral, `--shadow`. |
 | **Bento do Stack** | Grade de 4 colunas: cartão de IA 2×2 (texto, sem logo — o Devicon não tem OpenAI/Claude) com um brilho coral percorrendo a borda (`conic-gradient` + `@property --angle`), 8 tiles com logo 44px, nome em serifa e nota em mono. Abaixo, "Also in the toolbox": chips com logo de 18px. |
 | **Linha do tempo** (Experience) | Cabeçalho sticky à esquerda; à direita, trilho vertical com preenchimento coral ligado à rolagem e um nó por emprego que acende (`.is-lit`) quando o topo cruza o meio da tela. Cada item: anos em mono + cartão de logo, e o corpo. |
 | **Logos de empresa** | PNGs recortados ao conteúdo, com fundo **transparente** (branco desfeito por *unmultiply*, preservando as cores), num cartão `--logo-bg`. Tamanho equilibrado: `width = 58px × √(logo-ratio) × logo-scale`, com `logo-ratio` (largura/altura) e `logo-scale` (compensação de densidade de tinta) no front matter de cada post. |
+| **Projects** | `.shead--split` + grade de 3 cartões (1 coluna abaixo de 900px), no mesmo desenho dos tiles do Stack: `--surface`, borda fina, hover sobe 4px com borda coral. Cada cartão: ícone do projeto (64px; é conteúdo, como os logos de empresa, então cores fora da paleta são aceitas; arte de quadrado cheio ganha raio de 14px), plataforma e ano em mono à direita, nome em serifa (link para o destino principal), texto em `--text-muted`, tags, e uma linha de links com seta separada por fio. |
+| **Latest on the blog** | Abaixo dos projetos, no desenho de duas colunas do "Also in the toolbox": kicker à esquerda; à direita, três linhas com título em serifa e data em mono (empilhados abaixo de 640px) e o link "All posts on the blog". A lista vem do feed do blog via JS e nasce `hidden`; sem ela, sobra só o link. |
 | **Academic** | Grade de 6 colunas: doutorado 4 col. com a citação do artigo, cartão **invertido** Talks & slides 2 col. (fundo `--text`, links para `ppal/`), mestrado e graduação 3 col. cada. |
 | **Galeria** | Cinco fotos em faixa desencontrada (larguras e alturas diferentes, offsets verticais). No mobile vira trilho horizontal com `scroll-snap`. Hover dessatura as vizinhas. |
 | **Contact** | Panorâmica do Rio em sangria, com máscara que a dissolve no fundo em cima e embaixo; `h2` "Let's talk." sobreposto à borda inferior. Ação principal: LinkedIn. **Sem e-mail, de propósito.** Redes de foto (`photo: true` no `_config.yml`) ficam num grupo "Elsewhere". |
+| **Página 404** | `_layouts/error.html`: cabeçalho com a marca (link para a home) e o controle de tema; "404" em serifa itálica `--accent-ink` no tamanho de display, `h1` "Nothing here — not even *possibly*." (o ◇ é o operador "possivelmente") e uma lista de saídas (home, blog, MicBoost) no desenho da lista Talks. `noindex`. |
+| **Cartão social** | 1200×630, papel `#F4F0E8` com o brilho coral do hero no canto, kicker em mono, nome em Newsreader (Machado em itálico terracota), uma frase, ◇ + `vitormach.dev` e o retrato com a moldura deslocada; alguns nós e arestas da rede SIR, bem discretos. Fonte em `_design/social-card.html`. |
 | **Ícones** | Inline via `<use href="#i-…">` / `#tech-…`, `fill="currentColor"` por padrão. |
 
 **Foco:** todo elemento interativo mantém `:focus-visible` com `outline: 2px solid var(--accent); outline-offset: 3px`. `outline: none` sem substituto equivalente é proibido.
@@ -132,7 +136,7 @@ Motion
 2. **Movimento com significado, e opcional.** A rede do hero roda um modelo SIR (o artigo do doutorado discute uma variação do SIR) — um easter egg, de propósito sem legenda na página; o trilho da linha do tempo mede o quanto já foi lido. Sob `prefers-reduced-motion: reduce`, durações e atrasos vão a zero, a rede desenha um quadro estático com uma epidemia já em andamento, reveals e cortinas nascem abertos, e as animações ligadas à rolagem não são aplicadas.
 3. **Entrar com calma, sair só com fade.** Entradas usam `--ease-out` longo (0.9–1.3s) e atraso escalonado (`--d` no hero, `--i` nos reveals). Nada some com `scale()` — o encolhimento chama mais atenção que o fade.
 4. **Animação ligada à rolagem é aprimoramento progressivo.** Parallax das fotos e preenchimento do trilho usam `animation-timeline: view()` dentro de `@supports`; sem suporte, as fotos ficam paradas e o trilho fica só cinza. Usam as propriedades individuais `translate`/`scale`, para não brigar com os `transform` de hover e reveal.
-5. **Navbar colapsa por conteúdo, não por dispositivo.** 900px é o ponto em que marca + 6 links + 2 ícones sociais + toggle de tema deixam de caber com folga. Se a navbar ganhar um item, meça de novo.
+5. **Navbar colapsa por conteúdo, não por dispositivo.** Com marca + 7 links + 2 ícones sociais + toggle de tema, a barra inteira só cabe a partir de ~940px com o espaçamento normal; por isso, entre 901 e 1080px os links ficam mais juntos (sobram ~37px entre a marca e o primeiro link em 901px) e o losango da marca tem `flex-shrink: 0` (antes, espremido, ele sumia). Se a navbar ganhar outro item, meça de novo `scrollWidth` contra `clientWidth` do `.nav__inner` em 901px.
 6. **Conteúdo antes de efeito.** Sem JS: tema segue `prefers-color-scheme` (e o botão some), menu mobile vira lista visível, navbar fica sempre com vidro, reveals e cortinas nascem abertos, a rede não é desenhada. A entrada do hero é só CSS e roda igual.
 
 **JS** (`js/main.js`, sem dependências): tema (script bloqueante no `<head>` evita flash), menu mobile, scrollspy, sombra da navbar, reveal on scroll, nós da linha do tempo e a rede do hero (modelo SIR num grafo de vizinhos mais próximos: a cada passo, cada infectado contagia cada vizinho suscetível com probabilidade `BETA` e se recupera com probabilidade `GAMMA`; o paciente zero nunca nasce atrás do retrato; pausa fora da viewport ou com a aba oculta; refaz o grafo só quando a **largura** muda, para a barra de endereço do mobile não reiniciar a epidemia a cada rolagem). Suscetível é `at === null`, nunca `at < 0`: o paciente zero nasce com `at` no passado para já aparecer aceso, e logo após o carregamento esse instante é negativo.
@@ -147,10 +151,12 @@ Motion
 - [x] Hero (nome em serifa, retrato com moldura deslocada, epidemia SIR em canvas)
 - [x] About (frase + texto + números + galeria de fotos)
 - [x] Stack (bento com IA em destaque, 8 tecnologias principais, 11 secundárias)
-- [x] Experience (linha do tempo a partir de `_posts/`)
+- [x] Experience (linha do tempo a partir da coleção `_jobs/`, sem páginas próprias)
+- [x] Projects (3 projetos pessoais de `_data/projects.yml` + últimos posts do blog)
 - [x] Academic (bento com artigo e apresentações)
 - [x] Contact (panorâmica, LinkedIn, GitHub, redes de foto)
 - [x] Footer
+- [x] Página 404 e cartão social 1200×630
 - [x] Dark/light mode com persistência
 
 ### Débito de design conhecido
@@ -175,11 +181,12 @@ Ao gerar ou editar HTML/CSS deste site:
 - **YAML de fluxo (`{ … }`) com vírgula no valor precisa de aspas.** `note: APIs, workers` dentro de chaves vira `note: APIs` e uma chave solta `workers`.
 - **Um alvo de `IntersectionObserver` nunca pode estar recortado a zero** (`clip-path: inset(100% …)`): o observer não o vê e o reveal não dispara. Cortinas e máscaras de entrada vão num pseudo-elemento por cima.
 - **Fotos:** originais do Unsplash do Vitor, convertidas para WebP no Chrome headless (desenhar num `<canvas>` reduzindo à metade por passo com `imageSmoothingQuality = 'high'`, depois `toDataURL('image/webp', 0.8)`), em duas larguras (`-640`/`-1200`, ou `-1280`/`-2400` na panorâmica) servidas por `srcset`. Não há encoder WebP na máquina (`sips`, ImageIO, `cwebp` e ImageMagick não servem).
+- **Ícone de projeto novo:** pegue a arte do próprio repositório do projeto, converta para WebP de 192px pelo mesmo caminho das fotos (no Chrome headless, reduzindo à metade por passo; `toDataURL('image/webp', 0.85)` preserva a transparência) e salve em `img/projects/`. Arte que ocupa o quadrado inteiro leva `icon_fill: true`.
 - **Logo de empresa novo:** recorte ao conteúdo, desfaça o fundo branco em transparência (alpha = maior distância ao branco entre os canais; cor = (c − 255·(1−α)) / α) e preencha `logo-ratio` e `logo-scale` no post. `logo-scale` ≈ (0.26 / densidade de tinta)^0.3, onde densidade é a fração de pixels não brancos no recorte.
 - **Todo elemento interativo novo precisa de `:focus-visible` visível** e, se for um controle não nativo, dos atributos ARIA correspondentes.
 - **Todo texto novo em `--text-muted` ou `--accent-ink` precisa passar em AA** nos dois temas, inclusive sobre `--surface` e `--surface-2`.
 - **Componentes com estado vazio/alternativo precisam de fallback explícito:** emprego sem `thumbnail` some o cartão de logo; sem `stack:` some a linha de tags; sem `link:` some o "Visit"; tile sem `note` some a nota.
-- **Não publique o e-mail do Vitor** em lugar nenhum do site, mesmo com `site.email` no `_config.yml`.
+- **Não publique o e-mail do Vitor** em lugar nenhum do site, e não o devolva ao `_config.yml` (saiu de lá em dezembro de 2026: o repositório é público).
 - **Teste em pelo menos 320, 375, 768, 900, 1024 e 1440px, nos dois temas**, e uma vez com `prefers-reduced-motion: reduce` e com JS desligado.
 
 ## 7. Página do MicBoost

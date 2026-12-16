@@ -79,6 +79,7 @@ Se for editar o include por script, **não ancore no primeiro `<svg` do arquivo*
 - `alchemy-rush/privacy/` — política de privacidade do jogo Alchemy Rush! (`_layouts/legal.html`, `css/legal.css`); `app-ads.txt` na raiz é do mesmo jogo (AdMob).
 - `404.html` — página de erro (`_layouts/error.html`, `css/error.css`, `noindex`). O GitHub Pages a serve em qualquer endereço inexistente, em qualquer profundidade: links e assets dela precisam ser absolutos.
 - `cabana-triangular/` — app/PWA autocontido (HTML, service worker e assets próprios), um presente pessoal; não usa nada do tema e fica fora do sitemap.
+- `capivai/` — build do jogo Capivai! (repositório `capivai`, `npm run build` com `base: './'`, copiado de `dist/`). Autocontido, fora do sitemap e com `noindex` até o lançamento. Para atualizar, substitua a pasta inteira pelo novo `dist/`.
 
 **Conteúdo estático fora do Jekyll.** `ppal/` contém quatro apresentações reveal.js autocontidas (`masters`, `qualif`, `socnet`, `socnet-diffusion`) — HTML/CSS/JS próprios, copiados as-is pelo Jekyll e linkadas do cartão "Talks & slides" do Academic. Não compartilham nada com o tema do site; edite-as isoladamente.
 
